@@ -1,0 +1,59 @@
+#!/bin/sh
+
+usage() {
+	cat << EOF
+usage:  exu {-Q --query} [options] <package(s)>
+options:
+  -i, --installed	list the installed packages
+  -o, --owners		list who installed them
+  -f, --files		print all the files the package brought
+
+EOF
+	exit 0
+}
+
+listpkgs() {
+	cat << EOF
+    Name           Version
++++-==============-==============
+EOF
+
+	for pkg in $(find "$PKGDB" -type f)
+	do
+		pkgname=$(basename $pkg)
+		. $pkg
+		printf '%-4s%-15s%s\n' "ii" "$pkgname" "$version"
+	done
+	echo ""
+}
+
+listowners() {
+	[ $# -eq 0 ] && set -- `find "$PKGDB" -type f | xargs basename -a`
+
+	while [ $# -ne 0 ]; do
+		printf $'%s was installed by \e[1m%s\e[0m\n' "$1" "$(stat -c '%U' "$PKGDB/$1")"
+		shift
+	done
+	exit 0
+}
+
+source shared/loadpkg
+
+listfiles() {
+	loadpkg "$1" && printf '%s\n' $files
+	shift
+}
+
+O=`getopt -n 'exu --query' -l help,query,installed,owners,files -- hQiof "$@"` || exit 1
+eval set -- "$O"
+
+while true; do
+	case "$1" in
+		-h|--help) usage;;
+		-Q|--query) shift;;
+		-i|--installed) listpkgs; shift;;
+		-o|--owners) shift 2; listowners "$@";;
+		-f|--files) shift 2; listfiles "$@";;
+		*) break;;
+	esac
+done

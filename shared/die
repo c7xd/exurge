@@ -1,0 +1,6 @@
+
+die() {
+	printf $'%s: \e[1;31merror:\e[0m %s\n' "`basename "$0"`" "$*"
+	exit 1
+}
+

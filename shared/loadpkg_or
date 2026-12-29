@@ -1,0 +1,6 @@
+
+loadpkg_or() {
+	[ ! -f "$PKGDB/$1" ] && return 1
+	. "$PKGDB/$1"
+}
+

@@ -1,0 +1,5 @@
+
+step() {
+	echo -e "${GREEN}${BOLD}==>${RESET}${BOLD} $@${RESET}"
+}
+

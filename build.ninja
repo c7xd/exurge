@@ -1,0 +1,22 @@
+builddir = build
+cc = clang
+cppflags = -include include/libexu.h
+includes = -Iinclude
+
+include rules.ninja
+
+build $builddir/libexu.h.gch: gch include/libexu.h
+
+build $builddir/config.o: cc src/config.c
+build $builddir/exu.o:    cc src/exu.c
+build $builddir/search.o: cc src/search.c
+
+build exu: link $
+  $builddir/config.o $
+  $builddir/exu.o $
+  $builddir/search.o
+
+default exu
+
+build $builddir/compile_commands.json: compdb | build.ninja rules.ninja
+build dev: phony $builddir/compile_commands.json

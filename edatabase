@@ -1,0 +1,50 @@
+#!/bin/sh
+O=`getopt -n 'exu --database' -l database,write,purge,file:,list: -- Dwpf:l: "$@"` || exit 1
+eval set -- "$O"
+
+MODE="undefined"
+TARBALL=""
+LIST=""
+while true; do
+	case "$1" in
+		-D|--database) shift;;
+		-w|--write) MODE="write"; shift;;
+		-p|--purge) MODE="purge"; shift;;
+		-l|--list) LIST="$2"; shift 2;;
+		-f|--file) TARBALL="$2"; shift 2;;
+		--) shift; break;;
+	esac
+done
+
+source shared/die
+source shared/loadpkg_or
+
+if [ "$MODE" = "purge" ]
+then
+	loadpkg_or "$1" && rm -f "$PKGDB/$1"
+	exit $?
+fi
+
+[ ! -f "$TARBALL" ] && [ ! -f "$LIST" ] && die "please, specify sources"
+
+read -r -p "  Package name: " pkgname
+read -r -p "  Package description: " description
+read -r -p "  Version: " version
+read -p "  Conflicts? " conflicts
+read -p "  Dependencies? " depends
+
+install -Dm664 -gexu /dev/stdin "$PKGDB/$pkgname" << EOF
+pkgname='$pkgname'
+description='$description'
+version='$version'
+conflicts='$conflicts'
+depends='$depends'
+files='
+$(tar taf "$TARBALL" | xargs printf '\t%s\n')$(cat "$LIST" | xargs printf '\t%s\n')
+'
+
+configure() {
+	return 0
+}
+EOF
+

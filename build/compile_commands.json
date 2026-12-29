@@ -1,0 +1,26 @@
+[
+  {
+    "directory": "/home/ciro/Desktop/exurge",
+    "command": "clang -Iinclude -include include/libexu.h  -MMD -MF build/config.o.d -c src/config.c -o build/config.o",
+    "file": "src/config.c",
+    "output": "build/config.o"
+  },
+  {
+    "directory": "/home/ciro/Desktop/exurge",
+    "command": "clang -Iinclude -include include/libexu.h  -MMD -MF build/exu.o.d -c src/exu.c -o build/exu.o",
+    "file": "src/exu.c",
+    "output": "build/exu.o"
+  },
+  {
+    "directory": "/home/ciro/Desktop/exurge",
+    "command": "clang -Iinclude -include include/libexu.h  -MMD -MF build/search.o.d -c src/search.c -o build/search.o",
+    "file": "src/search.c",
+    "output": "build/search.o"
+  },
+  {
+    "directory": "/home/ciro/Desktop/exurge",
+    "command": "clang -Iinclude -include include/libexu.h  -MMD -MF build/usage.o.d -c src/usage.c -o build/usage.o",
+    "file": "src/usage.c",
+    "output": "build/usage.o"
+  }
+]

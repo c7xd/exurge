@@ -1,0 +1,6 @@
+source shared/loadpkg_or
+
+loadpkg() {
+	loadpkg_or "$1" || die "unknown package '$1'"
+}
+

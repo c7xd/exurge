@@ -1,0 +1,25 @@
+RESET      = [0m
+DIM        = [2m
+BOLDGREEN  = [1;92m
+BOLDYELLOW = [1;93m
+BOLDCYAN   = [1;96m
+
+rule cc
+  command     = $cc $includes $cppflags $cflags -MMD -MF $out.d -c $in -o $out
+  deps        = gcc
+  depfile     = $out.d
+  description = ${BOLDGREEN}   Compiling ${RESET}$in ${DIM}$version${RESET}
+
+rule link
+  command         = $cc $ldflags @$out.rsp -o $out
+  rspfile         = $out.rsp
+  rspfile_content = $in
+  description     = ${BOLDCYAN}     Linking ${RESET}$out
+
+rule compdb
+  command         = ninja -t compdb cc > $out
+  description     = ${BOLDYELLOW}    Indexing ${RESET}$out
+
+rule gch
+  command         = $cc -xc-header $cppflags $cflags $in -o $out
+  description     = ${BOLDGREEN}   Compiling ${RESET}$in ${DIM}(header)${RESET}

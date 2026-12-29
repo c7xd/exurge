@@ -1,0 +1,59 @@
+source shared/die
+source shared/loadpkg_or
+
+Tsuccess() {
+	echo "$@: package passed dependency check"
+}
+
+Tfailure() {
+	printf $'\e[1;31mdependency check failed:\e[0;1m %s\e[0m\n' "$*"
+}
+
+O=`getopt -n 'exu --depcheck' -l depcheck,mount,source -- Tm "$@"` || exit 1
+eval set -- "$O"
+
+while true; do
+	case "$1" in
+		-T|--depcheck) shift;;
+		-m|--mount) die "mount dependency check is not available - as it's meant to be portable";;
+		--source) die "not implemented yet";;
+		--) shift; break;;
+	esac
+done
+
+ERR_MISSING=1
+ERR_MISSING_DEPS=2
+ERR_PROBLEMATIC_DEPS=3
+
+# depcheck (glibc)? <- busybox <- ollama | <- user
+depcheck() {
+	unset pkgname version conflicts depends
+	if ! loadpkg_or "$1"; then
+		Tfailure "$1 missing (required by $2)"
+		return ${ERR_MISSING}
+	fi
+	shift
+	local _pkgname=$pkgname
+	local _version=$version 
+	local _conflicts=$conflicts
+	local _depends=$depends
+
+	if [ ! -z "$_depends" ]; then
+		for dep in $_depends; do
+			depcheck "$dep" "$_pkgname" $@
+			status=$?
+			
+			if [ $status -eq ${ERR_MISSING} ]; then
+				Tfailure "$_pkgname has missing deps"
+				return ${ERR_MISSING_DEPS}
+			elif [ $status -eq ${ERR_MISSING_DEPS} ] || [ $status -eq ${ERR_PROBLEMATIC_DEPS} ]; then
+				Tfailure "$_pkgname has problematic dependencies"
+				return ${ERR_PROBLEMATIC_DEPS}
+			fi
+		done
+	fi
+	Tsuccess "$_pkgname"
+	return 0
+}
+depcheck "$1" "the user"
+

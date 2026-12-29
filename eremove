@@ -1,0 +1,91 @@
+#!/bin/sh
+
+usage() {
+cat << EOF
+usage:  exu {-R --remove} <options> <package(s)>
+options:
+  -m, --mount		perform unmount upon that package
+  -a, --all		unmount everything
+  -h, --help		remove help
+      --source		delete build sources too
+
+EOF
+	exit 0
+}
+
+enuke() {
+	for path in $@
+	do
+		[ -d "$path" ] && continue
+		rm -f "$path"
+		while [ "$path" != "/" ]; do
+			path="$(dirname "$path")"
+			is_protected "$path" && break
+			rmdir "$path" 2>/dev/null || break 
+		done
+	done
+}
+
+source shared/is_protected
+source shared/die
+source shared/warn
+source shared/loadpkg
+
+umountpkgs() {
+	exec 2>/dev/null
+	for mntpoint in $@; do
+		umount "$mntpoint" || :
+		rmdir "$mntpoint" || :
+	done
+	unset mntpoint
+	exit 0
+}
+
+umount_everything() {
+	exec 2>/dev/null
+	umount /usr/local || :
+	rmmod overlay || :
+	rmmod erofs || :
+	umountpkgs "$(find /mnt -name '*.ero')"
+}
+
+O=`getopt -n 'exu --remove' -l remove,mount,source,all,help -- Rmah "$@"` || exit 1
+eval set -- "$O"
+
+MODE="binary"
+while true; do
+	case "$1" in
+		-h|--help) usage;;
+		-R|--remove) shift;;
+		-m|--mount) MODE="mount"; shift;;
+		-a|--all)
+			[ "$MODE" != "mount" ] \
+				&& die "--all option is only available in mount mode"
+			MODE="mount-all"
+			shift;;
+		--source) MODE="source"; shift;;
+		--) shift; break;;
+	esac
+done
+
+[ `id -u` -ne 0 ] && die "must be root"
+[ "$MODE" = "source" ] && die "source mode not implemented yet"
+[ "$MODE" = "mount" ] && umountpkgs "$@"
+
+if [ "$MODE" = "binary" ]
+then
+	[ $# -eq 0 ] && usage
+	while [ $# -gt 0 ]; do
+		loadpkg "$1"
+		enuke "$files"
+		rm -f "$PKGDB/$1"
+		shift
+	done
+fi
+
+if [ "$MODE" = "mount-all" ]
+then
+	[ $# -gt 0 ] && warn "don't know what to do with this: $@"
+	umount_everything
+fi
+

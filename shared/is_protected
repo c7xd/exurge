@@ -1,0 +1,22 @@
+
+is_protected() {
+	case "$1" in
+		/) return 0 ;;
+		/home|/root) return 0 ;;
+		/bin|/usr/bin|/usr/local/bin) return 0 ;;
+		/sbin|/usr/sbin|/usr/local/sbin) return 0 ;;
+		/lib|/usr/lib|/usr/local/lib) return 0 ;;
+		/boot|/lib/modules) return 0 ;;
+
+		/usr/share|/usr/local/share) return 0 ;;
+		/usr/share/doc|/usr/local/share/doc) return 0 ;;
+		/usr/share/man|/usr/local/share/man) return 0 ;;
+		/usr/share/man/man*|/usr/local/share/man/man*) return 0;;
+
+		/usr/include|/usr/local/include) return 0 ;;
+		/opt) return 0 ;;
+
+		*) return 1 ;;
+	esac
+}
+

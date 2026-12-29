@@ -1,0 +1,5 @@
+
+warn() {
+	printf $'%s: \e[1;33mwarn:\e[0m %s\n' "`basename $0`" "$@"
+}
+
