@@ -13,18 +13,12 @@ EOF
 }
 
 listpkgs() {
-	cat << EOF
-    Name           Version
-+++-==============-==============
-EOF
-
 	for pkg in $(find "$PKGDB" -type f)
 	do
 		pkgname=$(basename $pkg)
 		. $pkg
-		printf '%-4s%-15s%s\n' "ii" "$pkgname" "$version"
+		printf 'ii %-33s %s\n' "${pkgname}-${version}_1" "${description}"
 	done
-	echo ""
 }
 
 listowners() {
