@@ -12,7 +12,6 @@ static bool hasopt(char* argv[], const char* opt);
 #define EXU_COMMANDS(X) \
 	X(query,    "-Q", "[options] <package(s)>") \
 	X(remove,   "-R", "[options] <package(s)>") \
-	X(config,   "-c", "<options> [package]") \
 	X(search,   "-s", "<options> [keywords]") \
 	X(database, "-D", "") \
 	X(depcheck, "-T", "") \
@@ -44,8 +43,6 @@ int main(int argc, char *argv[]) {
 		query_main(argc, argv);
 	else if (hasopt(argv, "-T") || haslongopt(argv, "--depcheck"))
 		depcheck_main(argc, argv);
-	else if (hasopt(argv, "-c") || haslongopt(argv, "--config") || haslongopt(argv, "--configure"))
-		config_main(argc, argv);
 	else if (hasopt(argv, "-R") || haslongopt(argv, "--remove"))
 		remove_main(argc, argv);
 	else if (hasopt(argv, "-D") || haslongopt(argv, "--database"))
