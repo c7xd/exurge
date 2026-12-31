@@ -15,7 +15,6 @@ static bool hasopt(char* argv[], const char* opt);
 	X(config,   "-c", "<options> [package]") \
 	X(search,   "-s", "<options> [keywords]") \
 	X(database, "-D", "") \
-	X(binpkg,   "-G", "") \
 	X(depcheck, "-T", "") \
 	X(upgrade,  "-U", "") \
 
@@ -45,8 +44,6 @@ int main(int argc, char *argv[]) {
 		query_main(argc, argv);
 	else if (hasopt(argv, "-T") || haslongopt(argv, "--depcheck"))
 		depcheck_main(argc, argv);
-	else if (hasopt(argv, "-G") || haslongopt(argv, "--binpkg"))
-		binpkg_main(argc, argv);
 	else if (hasopt(argv, "-c") || haslongopt(argv, "--config") || haslongopt(argv, "--configure"))
 		config_main(argc, argv);
 	else if (hasopt(argv, "-R") || haslongopt(argv, "--remove"))
